@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--theme-canvas-bg);
+  --color-panel: var(--theme-panel);
+  --color-panel-solid: var(--theme-panel-solid);
+  --color-edge: var(--theme-border);
+  --color-edge-strong: var(--theme-border-strong);
+  --color-ink: var(--theme-text);
+  --color-ink-muted: var(--theme-text-muted);
+  --color-accent: var(--theme-accent);
+  --color-hover: var(--theme-hover);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Blueprint theme tokens — the canvas layer reads these via JS (themes.ts);
+   the UI chrome reads them through the CSS custom properties below. */
+:root,
+:root[data-theme="navy"] {
+  --theme-canvas-bg: #0b192c;
+  --theme-panel: rgba(255, 255, 255, 0.05);
+  --theme-panel-solid: #0f2037;
+  --theme-border: rgba(255, 255, 255, 0.12);
+  --theme-border-strong: rgba(255, 255, 255, 0.26);
+  --theme-text: #e2e8f0;
+  --theme-text-muted: #8fa3bf;
+  --theme-accent: #22d3ee;
+  --theme-hover: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="chalk"] {
+  --theme-canvas-bg: #1a1a1a;
+  --theme-panel: rgba(255, 255, 255, 0.05);
+  --theme-panel-solid: #242424;
+  --theme-border: rgba(255, 255, 255, 0.12);
+  --theme-border-strong: rgba(255, 255, 255, 0.26);
+  --theme-text: #f5f5f0;
+  --theme-text-muted: #a3a3a3;
+  --theme-accent: #e8e4ff;
+  --theme-hover: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="grid"] {
+  --theme-canvas-bg: #ffffff;
+  --theme-panel: rgba(15, 23, 42, 0.04);
+  --theme-panel-solid: #ffffff;
+  --theme-border: rgba(15, 23, 42, 0.12);
+  --theme-border-strong: rgba(15, 23, 42, 0.26);
+  --theme-text: #0f172a;
+  --theme-text-muted: #526581;
+  --theme-accent: #0284c7;
+  --theme-hover: rgba(15, 23, 42, 0.07);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--theme-canvas-bg);
+    color: var(--theme-text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+
+  kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background: var(--theme-panel);
+    border: 1px solid var(--theme-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .glass-strong {
+    background: var(--theme-panel-solid);
+    border: 1px solid var(--theme-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .overscroll-contain {
+    overscroll-behavior: contain;
+  }
+
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-border-strong) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
