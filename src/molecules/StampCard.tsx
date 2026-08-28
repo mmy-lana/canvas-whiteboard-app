@@ -1,7 +1,6 @@
 import type { DragEvent } from 'react'
 import type { StampKind, StampShape } from '../types/shapes'
 import type { StampDef } from '../domain/stamps/stampCatalog'
-import { useWhiteboard } from '../state/WhiteboardContext'
 import { getTheme } from '../domain/themes/themes'
 import { stampToSvg } from '../domain/stamps/stampSvg'
 
@@ -28,8 +27,6 @@ function previewSvg(def: StampDef): string {
 
 /** Draggable stamp preview card (HTML5 drag source + tap-to-place). */
 export function StampCard({ def, onPlace }: StampCardProps) {
-  const { dispatch } = useWhiteboard()
-
   const onDragStart = (e: DragEvent<HTMLDivElement>) => {
     e.dataTransfer.setData('application/x-blueprint-stamp', def.kind)
     e.dataTransfer.effectAllowed = 'copy'
@@ -42,9 +39,8 @@ export function StampCard({ def, onPlace }: StampCardProps) {
       onClick={() => {
         // Tap-to-place (touch-first behavior); drag covers desktop.
         onPlace(def.kind)
-        dispatch({ type: 'SET_UI', patch: { stampsOpen: false } })
       }}
-      className="group flex cursor-grab touch-manipulation flex-col items-center gap-2 rounded-xl border border-edge bg-hover/50 p-3 transition-colors duration-150 hover:border-edge-strong hover:bg-hover active:cursor-grabbing"
+      className="pointer-events-auto group flex cursor-grab touch-manipulation flex-col items-center gap-2 rounded-xl border border-edge bg-hover/50 p-3 transition-colors duration-150 hover:border-edge-strong hover:bg-hover active:cursor-grabbing"
       title={`${def.name} — drag onto canvas`}
     >
       <div className="h-14 w-24 text-ink-muted transition-colors group-hover:text-ink" dangerouslySetInnerHTML={{ __html: previewSvg(def) }} />

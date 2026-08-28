@@ -18,6 +18,8 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
     if (window.innerWidth >= 1024) return // desktop uses drag-and-drop
     const vp = engine.getViewport()
     engine.placeStampAtScreen(kind, vp.width / 2, vp.height / 2)
+    // Tap-to-place only fires from the mobile sheet; close it after placing.
+    dispatch({ type: 'SET_UI', patch: { stampsOpen: false } })
   }
 
   const architecture = STAMP_CATALOG.filter((def) => def.category === 'architecture')
@@ -36,21 +38,23 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
       {/* Desktop: floating right panel */}
       <aside
         inert={interacting}
-        className="glass-panel fixed right-4 top-1/2 z-20 hidden w-64 -translate-y-1/2 rounded-2xl p-3 shadow-xl lg:block"
+        className="glass-panel pointer-events-none fixed right-4 top-1/2 z-20 hidden w-64 -translate-y-1/2 rounded-2xl p-3 shadow-xl lg:block"
       >
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-sm font-semibold text-ink">Stamps</h2>
-          <IconButton
-            label="Toggle stamp library"
-            size="sm"
-            active={state.ui.stampsOpen}
-            onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
-          >
-            <IconStamp />
-          </IconButton>
+          <span className="pointer-events-auto">
+            <IconButton
+              label="Toggle stamp library"
+              size="sm"
+              active={state.ui.stampsOpen}
+              onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
+            >
+              <IconStamp />
+            </IconButton>
+          </span>
         </div>
         {state.ui.stampsOpen && (
-          <div className="max-h-[70vh] space-y-4 overflow-y-auto scrollbar-thin pr-1">
+          <div className="pointer-events-auto max-h-[70vh] space-y-4 overflow-y-auto scrollbar-thin pr-1">
             <section aria-label="Architecture stamps">
               <h3 className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-ink-muted">
                 Architecture
@@ -66,14 +70,16 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
       </aside>
 
       {/* Mobile: toggle button + bottom sheet */}
-      <div inert={interacting} className="fixed bottom-24 right-3 z-20 lg:hidden">
-        <IconButton
-          label="Open stamp library"
-          active={state.ui.stampsOpen}
-          onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
-        >
-          <IconStamp />
-        </IconButton>
+      <div inert={interacting} className="pointer-events-none fixed bottom-24 right-3 z-20 lg:hidden">
+        <span className="pointer-events-auto">
+          <IconButton
+            label="Open stamp library"
+            active={state.ui.stampsOpen}
+            onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
+          >
+            <IconStamp />
+          </IconButton>
+        </span>
       </div>
 
       <Sheet
