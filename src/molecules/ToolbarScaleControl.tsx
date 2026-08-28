@@ -5,7 +5,6 @@ import { SegmentedControl } from '../atoms/SegmentedControl'
 const OPTIONS: { value: UiScale; label: string }[] = [
   { value: 'compact', label: 'Compact' },
   { value: 'default', label: 'Default' },
-  { value: 'large', label: 'Large' },
 ]
 
 export interface ToolbarScaleControlProps {

@@ -4,7 +4,7 @@ export type ThemeId = 'navy' | 'chalk' | 'grid'
 
 export type GridType = 'square' | 'dot' | 'isometric'
 
-export type UiScale = 'compact' | 'default' | 'large'
+export type UiScale = 'compact' | 'default'
 
 export interface GridConfig {
   type: GridType
