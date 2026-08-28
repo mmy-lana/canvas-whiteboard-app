@@ -19,6 +19,7 @@ export function toPointerEvt(e: ReactPointerEvent, kind: PointerKind, pt?: Vec2)
     kind,
     x: p.x,
     y: p.y,
+    button: e.button,
     buttons: e.buttons,
     shift: e.shiftKey,
     alt: e.altKey,

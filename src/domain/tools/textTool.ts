@@ -15,7 +15,7 @@ export const textTool: ToolController = {
   onPointerDown(evt: PointerEvt, ctx: ToolContext): void {
     const world = ctx.screenToWorld({ x: evt.x, y: evt.y })
     const draft: TextShape = createText(world.x, world.y, '', ctx.getStyle(), TEXT_FONT_SIZE)
-    ctx.transient.editingText = { shape: draft }
+    ctx.transient.editingText = { shape: draft, value: '' }
     ctx.requestRender()
   },
 

@@ -1,7 +1,7 @@
 import type { Action } from './actions'
 import type { Bounds, HandleId, Vec2 } from './common'
 import type { Camera, DocumentState, ToolId, Viewport } from './document'
-import type { Binding, Shape } from './shapes'
+import type { Binding, Shape, TextShape } from './shapes'
 
 export interface PointerEvt {
   /** Pointer identifier (stable across move/up for multi-touch). */
@@ -10,6 +10,8 @@ export interface PointerEvt {
   /** Screen position in CSS pixels (relative to the canvas element). */
   x: number
   y: number
+  /** Mouse button that triggered the event (0 left, 1 middle, 2 right; -1 for move). */
+  button: number
   buttons: number
   shift: boolean
   alt: boolean
@@ -46,7 +48,8 @@ export interface MutableTransient {
   freehandPts: Vec2[] | null
   hoveredHandle: HandleId | null
   hoveredShapeId: string | null
-  editingText: { shape: Shape & { type: 'text' } } | null
+  /** In-flight text edit: draft/existing shape + live textarea value. */
+  editingText: { shape: TextShape; value: string } | null
   /** Tool-specific gesture session (arrow/dimension endpoints, etc.). */
   session: { start: Vec2; end: Vec2; startBinding?: Binding } | null
 }

@@ -21,6 +21,7 @@ export const panTool: ToolController = {
     const zoom = ctx.getCamera().zoom
     if (dx !== 0 || dy !== 0) {
       ctx.dispatch({ type: 'PAN_BY', dx: -dx / zoom, dy: -dy / zoom })
+      t.dragStartPointer = { x: evt.x, y: evt.y }
     }
   },
 

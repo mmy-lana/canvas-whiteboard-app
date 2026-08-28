@@ -47,6 +47,7 @@ export const INITIAL_STATE: DocumentState = {
     stampsOpen: false,
     moreOpen: false,
     toast: null,
+    editingTextId: null,
   },
   lastSaved: null,
 }

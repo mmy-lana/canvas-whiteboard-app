@@ -54,6 +54,8 @@ export interface CanvasEngine {
   resetView(): void
   openTextEditor(shape: TextShape): void
   closeTextEditor(): void
+  /** Mirror the live textarea value onto the transient editor (called on change). */
+  mirrorEditingTextValue(value: string): void
   commitTextEdit(shape: TextShape, text: string): void
   placeStampAtScreen(kind: StampKind, screenX: number, screenY: number, scale?: number): void
   presentTo(index: number): void
@@ -91,6 +93,10 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
   const pinchRef = useRef<{ startDistance: number; startCamera: Camera; startMid: { x: number; y: number } } | null>(null)
   const gridCacheRef = useRef<{ key: string; canvas: HTMLCanvasElement | null }>({ key: '', canvas: null })
   const animationRef = useRef<CameraAnimation | null>(null)
+  /** Latest commitTextEdit, callable from early handlers without stale closures. */
+  const commitTextEditRef = useRef<(shape: TextShape, text: string) => void>(() => {})
+  /** Previously dispatched editingTextId, to avoid redundant SET_UI dispatches. */
+  const prevEditingIdRef = useRef<string | null>(null)
 
   const render = useCallback(() => {
     const canvas = canvasRef.current
@@ -216,10 +222,18 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
       const rect = canvas.getBoundingClientRect()
       const x = e.clientX - rect.left
       const y = e.clientY - rect.top
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15
       const camera = getState().camera
-      const point = screenToWorld({ x, y }, camera)
-      dispatch({ type: 'ZOOM_AT', point, zoom: clampZoom(camera.zoom * factor) })
+      if (e.ctrlKey || e.metaKey) {
+        // Pinch-to-zoom (trackpad), Ctrl+Wheel, Cmd+Wheel → zoom anchored at pointer.
+        // Exponential factor keeps fine trackpad pinches smooth (deltas vary 1..100+).
+        const factor = Math.exp(-e.deltaY * 0.0015)
+        const point = screenToWorld({ x, y }, camera)
+        dispatch({ type: 'ZOOM_AT', point, zoom: clampZoom(camera.zoom * factor) })
+      } else {
+        // Two-finger swipe / standard mouse wheel → pan (content follows fingers).
+        const zoom = camera.zoom
+        dispatch({ type: 'PAN_BY', dx: -e.deltaX / zoom, dy: -e.deltaY / zoom })
+      }
       requestRender()
     }
     canvas.addEventListener('wheel', onWheel, { passive: false })
@@ -260,19 +274,38 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
       if (activePointers.current.size > 2) return
 
       // Commit any in-flight text edit before starting a new gesture.
-      if (transientRef.current.editingText) {
-        transientRef.current.editingText = null
+      const ed = transientRef.current.editingText
+      if (ed) {
+        const exists = getState().shapes.some((s) => s.id === ed.shape.id)
+        if (exists || ed.value.trim()) {
+          commitTextEditRef.current(ed.shape, ed.value)
+        } else {
+          // Empty brand-new draft: discard (no empty text shape created).
+          transientRef.current.editingText = null
+          prevEditingIdRef.current = null
+          dispatch({ type: 'SET_UI', patch: { editingTextId: null } })
+        }
       }
 
       const state = getState()
-      const effectiveTool = spaceHeld.current || state.tool === 'pan' ? 'pan' : state.tool
+      const effectiveTool =
+        e.button === 1 || spaceHeld.current || state.tool === 'pan' ? 'pan' : state.tool
       const controller = getTool(effectiveTool)
       const evt = toPointerEvt(e, 'down', pt)
       controller.onPointerDown?.(evt, makeToolContext())
+
+      // Make the TextEditorOverlay reactive: mirror the transient editor onto
+      // reducer state whenever a tool opened/closed it (F-7b).
+      const newEditingId = transientRef.current.editingText?.shape.id ?? null
+      if (newEditingId !== prevEditingIdRef.current) {
+        dispatch({ type: 'SET_UI', patch: { editingTextId: newEditingId } })
+      }
+      prevEditingIdRef.current = newEditingId
+
       updateCursor()
       requestRender()
     },
-    [beginPinch, getState, makeToolContext, requestRender, updateCursor],
+    [beginPinch, dispatch, getState, makeToolContext, requestRender, updateCursor],
   )
 
   const handlePointerMove = useCallback(
@@ -289,10 +322,14 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
         const pinch = pinchRef.current
         const startMidWorld = screenToWorld(pinch.startMid, pinch.startCamera)
-        const currentMidWorld = screenToWorld(mid, getState().camera)
-        dispatch({ type: 'PAN_BY', dx: currentMidWorld.x - startMidWorld.x, dy: currentMidWorld.y - startMidWorld.y })
-        const newZoom = clampZoom(pinch.startCamera.zoom * (currentDistance / pinch.startDistance))
-        dispatch({ type: 'ZOOM_AT', point: screenToWorld(mid, getState().camera), zoom: newZoom })
+        const targetZoom = clampZoom(pinch.startCamera.zoom * (currentDistance / pinch.startDistance))
+        // Keep startMidWorld under the current midpoint: mid = (startMidWorld - camera) * targetZoom
+        const nextCamera: Camera = {
+          x: startMidWorld.x - mid.x / targetZoom,
+          y: startMidWorld.y - mid.y / targetZoom,
+          zoom: targetZoom,
+        }
+        dispatch({ type: 'SET_CAMERA', camera: nextCamera })
         requestRender()
         return
       }
@@ -327,27 +364,20 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
   const handlePointerCancel = useCallback(() => {
     activePointers.current.clear()
     pinchRef.current = null
+    if (transientRef.current.editingText) {
+      transientRef.current.editingText = null
+      prevEditingIdRef.current = null
+      dispatch({ type: 'SET_UI', patch: { editingTextId: null } })
+    }
     const state = getState()
     const controller = getTool(state.tool)
     controller.onPointerCancel?.(
-      { id: 0, kind: 'cancel', x: 0, y: 0, buttons: 0, shift: false, alt: false, ctrl: false, meta: false },
+      { id: 0, kind: 'cancel', x: 0, y: 0, button: 0, buttons: 0, shift: false, alt: false, ctrl: false, meta: false },
       makeToolContext(),
     )
     updateCursor()
     requestRender()
-  }, [getState, makeToolContext, requestRender, updateCursor])
-
-  const handleDoubleClick = useCallback(
-    (e: ReactPointerEvent<HTMLCanvasElement>) => {
-      const world = screenToWorld(offsetInCanvas(e), getState().camera)
-      const hit = hitShapeAtPoint(getState().shapes, world, 6)
-      if (hit && isText(hit.shape)) {
-        transientRef.current.editingText = { shape: hit.shape }
-        requestRender()
-      }
-    },
-    [getState, requestRender],
-  )
+  }, [dispatch, getState, makeToolContext, requestRender, updateCursor])
 
   const handleDragOver = useCallback((e: ReactDragEvent<HTMLCanvasElement>) => {
     e.preventDefault()
@@ -404,16 +434,36 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
 
   const openTextEditor = useCallback(
     (shape: TextShape) => {
-      transientRef.current.editingText = { shape }
+      transientRef.current.editingText = { shape, value: shape.text }
+      prevEditingIdRef.current = shape.id
+      dispatch({ type: 'SET_UI', patch: { editingTextId: shape.id } })
       requestRender()
     },
-    [requestRender],
+    [dispatch, requestRender],
   )
 
   const closeTextEditor = useCallback(() => {
     transientRef.current.editingText = null
+    prevEditingIdRef.current = null
+    dispatch({ type: 'SET_UI', patch: { editingTextId: null } })
     requestRender()
-  }, [requestRender])
+  }, [dispatch, requestRender])
+
+  const mirrorEditingTextValue = useCallback((value: string) => {
+    const ed = transientRef.current.editingText
+    if (ed) ed.value = value
+  }, [])
+
+  const handleDoubleClick = useCallback(
+    (e: ReactPointerEvent<HTMLCanvasElement>) => {
+      const world = screenToWorld(offsetInCanvas(e), getState().camera)
+      const hit = hitShapeAtPoint(getState().shapes, world, 6)
+      if (hit && isText(hit.shape)) {
+        openTextEditor(hit.shape)
+      }
+    },
+    [getState, openTextEditor],
+  )
 
   const placeStampAtScreen = useCallback(
     (kind: StampKind, screenX: number, screenY: number, scale?: number) => {
@@ -426,6 +476,11 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
 
   const commitTextEdit = useCallback(
     (shape: TextShape, text: string) => {
+      // Guard: only act on the shape currently open in the transient editor.
+      // A new draft may have been created by a later gesture (F-7a commit +
+      // tool handler), and a trailing blur/Enter must not clobber it.
+      const current = transientRef.current.editingText
+      if (!current || current.shape.id !== shape.id) return
       const ctx = canvasRef.current?.getContext('2d') ?? null
       const measured = measureText(ctx, text, shape.fontSize)
       const maxWidth = Math.max(40, measured.width)
@@ -437,11 +492,19 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
         h: Math.max(measured.height, lines.length * shape.fontSize * 1.25),
       }
       transientRef.current.editingText = null
+      prevEditingIdRef.current = null
+      dispatch({ type: 'SET_UI', patch: { editingTextId: null } })
       dispatch({ type: 'UPDATE_SHAPES', shapes: [updated], select: [shape.id], history: true })
       requestRender()
     },
     [dispatch, requestRender],
   )
+
+  // Keep the ref in sync so early handlers (handlePointerDown) can commit the
+  // in-flight edit without a stale closure (F-7a).
+  useEffect(() => {
+    commitTextEditRef.current = commitTextEdit
+  }, [commitTextEdit])
 
   const presentTo = useCallback(
     (index: number) => {
@@ -496,6 +559,7 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
       resetView,
       openTextEditor,
       closeTextEditor,
+      mirrorEditingTextValue,
       commitTextEdit,
       placeStampAtScreen,
       presentTo,
@@ -520,6 +584,7 @@ export function useCanvasEngine({ getState, dispatch }: EngineDeps): CanvasEngin
       resetView,
       openTextEditor,
       closeTextEditor,
+      mirrorEditingTextValue,
       commitTextEdit,
       placeStampAtScreen,
       presentTo,

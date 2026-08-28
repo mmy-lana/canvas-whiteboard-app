@@ -64,6 +64,8 @@ export interface UiState {
   stampsOpen: boolean
   moreOpen: boolean
   toast: ToastState | null
+  /** Id of the text shape currently open in the in-canvas editor (null = none). */
+  editingTextId: string | null
 }
 
 export interface DocumentState {

@@ -20,10 +20,15 @@ interface EditorRect {
  * shape bbox and camera, so it tracks pan/zoom without effects.
  */
 export function TextEditorOverlay() {
-  const { engine } = useWhiteboard()
-  const editing = engine.transient.editingText
-  if (!editing) return null
-  return <TextEditor key={editing.shape.id} shape={editing.shape} />
+  const { state, engine } = useWhiteboard()
+  const editingId = state.ui.editingTextId
+  if (!editingId) return null
+  // Draft shapes live in the transient (not yet in state.shapes); re-edited
+  // existing shapes fall back to the committed shape list.
+  const draft = engine.transient.editingText?.shape
+  const shape = draft?.id === editingId ? draft : state.shapes.find((s) => s.id === editingId)
+  if (!shape || shape.type !== 'text') return null
+  return <TextEditor key={shape.id} shape={shape} />
 }
 
 function TextEditor({ shape }: { shape: TextShape }) {
@@ -80,7 +85,10 @@ function TextEditor({ shape }: { shape: TextShape }) {
       <textarea
         ref={textareaRef}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          setValue(e.target.value)
+          engine.mirrorEditingTextValue(e.target.value)
+        }}
         onBlur={commit}
         onKeyDown={onKeyDown}
         aria-label="Text content"
