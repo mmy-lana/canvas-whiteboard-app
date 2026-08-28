@@ -5,6 +5,7 @@ import { StampCard } from '../molecules/StampCard'
 import { IconButton } from '../atoms/IconButton'
 import { Sheet } from '../atoms/Sheet'
 import { IconStamp } from '../atoms/icons'
+import { toolbarScaleClass } from '../molecules/toolbarScale'
 
 export interface StampLibraryProps {
   interacting: boolean
@@ -15,11 +16,12 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
   const { state, dispatch, engine } = useWhiteboard()
 
   const place = (kind: StampKind) => {
-    if (window.innerWidth >= 1024) return // desktop uses drag-and-drop
     const vp = engine.getViewport()
     engine.placeStampAtScreen(kind, vp.width / 2, vp.height / 2)
     // Tap-to-place only fires from the mobile sheet; close it after placing.
-    dispatch({ type: 'SET_UI', patch: { stampsOpen: false } })
+    if (window.innerWidth < 1024) {
+      dispatch({ type: 'SET_UI', patch: { stampsOpen: false } })
+    }
   }
 
   const architecture = STAMP_CATALOG.filter((def) => def.category === 'architecture')
@@ -38,13 +40,26 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
       {/* Desktop: floating right panel */}
       <aside
         inert={interacting}
-        className="glass-panel pointer-events-none fixed right-4 top-1/2 z-20 hidden w-64 -translate-y-1/2 rounded-2xl p-3 shadow-xl lg:block"
+        className={`glass-panel pointer-events-none fixed right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-2xl p-3 shadow-xl lg:block ${toolbarScaleClass(state.ui.uiScale)} origin-right ${state.ui.stampsOpen ? 'w-64' : 'w-12'}`}
       >
-        <div className="mb-2 flex items-center justify-between px-1">
-          <h2 className="text-sm font-semibold text-ink">Stamps</h2>
-          <span className="pointer-events-auto">
+        {state.ui.stampsOpen ? (
+          <div className="mb-2 flex items-center justify-between px-1">
+            <h2 className="text-sm font-semibold text-ink">Stamps</h2>
+            <span className="pointer-events-auto">
+              <IconButton
+                label="Toggle stamp library"
+                size="sm"
+                active={state.ui.stampsOpen}
+                onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
+              >
+                <IconStamp />
+              </IconButton>
+            </span>
+          </div>
+        ) : (
+          <span className="pointer-events-auto flex justify-center">
             <IconButton
-              label="Toggle stamp library"
+              label="Open stamp library"
               size="sm"
               active={state.ui.stampsOpen}
               onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
@@ -52,7 +67,7 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
               <IconStamp />
             </IconButton>
           </span>
-        </div>
+        )}
         {state.ui.stampsOpen && (
           <div className="pointer-events-auto max-h-[70vh] space-y-4 overflow-y-auto scrollbar-thin pr-1">
             <section aria-label="Architecture stamps">
