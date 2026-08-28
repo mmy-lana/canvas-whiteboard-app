@@ -210,31 +210,11 @@ export function IconExport(props: IconProps) {
   )
 }
 
-export function IconSave(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 3h12l2 2v16H5z" />
-      <path d="M8 3v6h8V3" />
-      <path d="M8 21v-7h8v7" />
-    </svg>
-  )
-}
-
 export function IconOpen(props: IconProps) {
   return (
     <svg {...iconProps(props)}>
       <path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
       <path d="M4 11h16" />
-    </svg>
-  )
-}
-
-export function IconTheme(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 3.5a8.5 8.5 0 0 1 0 17" />
-      <path d="M12 12l-2 2" opacity="0.5" />
     </svg>
   )
 }
@@ -263,150 +243,6 @@ export function IconClose(props: IconProps) {
   return (
     <svg {...iconProps(props)}>
       <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  )
-}
-
-export function IconTrash(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 7h14" />
-      <path d="M9 7V5h6v2M7 7l1 13h8l1-13" />
-      <path d="M10 11v5M14 11v5" />
-    </svg>
-  )
-}
-
-export function IconDuplicate(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <rect x="7" y="7" width="12" height="12" rx="1.5" />
-      <path d="M4 15a2 2 0 0 1-1-1.7V5a2 2 0 0 1 2-2h8.3A2 2 0 0 1 15 4" />
-    </svg>
-  )
-}
-
-export function IconAlignLeft(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M4 5h16M4 12h9M4 19h12" />
-    </svg>
-  )
-}
-
-export function IconAlignCenterH(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M4 5h16M7 12h10M4 19h16" />
-    </svg>
-  )
-}
-
-export function IconAlignRight(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M4 5h16M11 12h9M8 19h12" />
-    </svg>
-  )
-}
-
-export function IconAlignTop(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 4h14M12 4v16" opacity="0.5" />
-      <path d="M7 9h10M7 14h10" opacity="0.6" />
-    </svg>
-  )
-}
-
-export function IconAlignMiddle(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 12h14M12 4v16" opacity="0.5" />
-      <path d="M8 7h8M8 17h8" opacity="0.6" />
-    </svg>
-  )
-}
-
-export function IconAlignBottom(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 20h14M12 4v16" opacity="0.5" />
-      <path d="M7 10h10M7 15h10" opacity="0.6" />
-    </svg>
-  )
-}
-
-export function IconDistributeH(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 5v14M19 5v14" />
-      <path d="M10 8v8M14 10v4" />
-    </svg>
-  )
-}
-
-export function IconDistributeV(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 5h14M5 19h14" />
-      <path d="M8 10h8M10 14h4" />
-    </svg>
-  )
-}
-
-export function IconGrid(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <rect x="3" y="3" width="18" height="18" rx="1.5" />
-      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" opacity="0.6" />
-    </svg>
-  )
-}
-
-export function IconFrames(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <rect x="4" y="5" width="16" height="10" rx="1" />
-      <path d="M8 19h8" />
-    </svg>
-  )
-}
-
-export function IconCheck(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M5 12.5l4.5 4.5L19 7" />
-    </svg>
-  )
-}
-
-export function IconCopy(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <rect x="8" y="8" width="12" height="12" rx="1.5" />
-      <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-    </svg>
-  )
-}
-
-export function IconPaste(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <rect x="5" y="4" width="14" height="17" rx="1.5" />
-      <path d="M9 4V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1" />
-      <path d="M9 11h6M9 15h6" opacity="0.7" />
-    </svg>
-  )
-}
-
-export function IconSnap(props: IconProps) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M12 3v6" />
-      <circle cx="12" cy="11" r="3" />
-      <path d="M12 14v3" opacity="0.6" />
-      <path d="M5 6a8 8 0 0 0 14 0" />
     </svg>
   )
 }

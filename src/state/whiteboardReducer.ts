@@ -23,6 +23,7 @@ export const DEFAULT_STYLE = {
   strokeWidth: 2,
   dash: 'solid',
   opacity: 1,
+  fontSize: 18,
 } as const
 
 export const INITIAL_STATE: DocumentState = {

@@ -19,6 +19,8 @@ export interface ShapeStyle {
   strokeWidth: number
   dash: DashStyle
   opacity: number
+  /** Default font size (px) applied to newly created text shapes. */
+  fontSize?: number
 }
 
 /** A connector endpoint bound to a shape's connection point (magnetic snap). */
