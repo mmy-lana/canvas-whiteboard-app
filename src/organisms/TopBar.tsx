@@ -6,6 +6,8 @@ import { Tooltip } from '../atoms/Tooltip'
 import { Divider } from '../atoms/Divider'
 import { ThemeSwitcher } from '../molecules/ThemeSwitcher'
 import { ZoomControl } from '../molecules/ZoomControl'
+import { ToolbarScaleControl } from '../molecules/ToolbarScaleControl'
+import { toolbarScaleClass } from '../molecules/toolbarScale'
 import { MoreMenu } from './MoreMenu'
 import {
   IconExport,
@@ -28,7 +30,7 @@ export function TopBar({ interacting }: TopBarProps) {
 
   return (
     <header inert={interacting} className="safe-top pointer-events-none fixed inset-x-0 top-0 z-20">
-      <div className="glass-panel pointer-events-none mx-auto mt-3 flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-2xl px-2 py-1.5 shadow-xl scrollbar-thin lg:mt-4">
+      <div className={`glass-panel pointer-events-none mx-auto mt-3 flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-2xl px-2 py-1.5 shadow-xl scrollbar-thin lg:mt-4 ${toolbarScaleClass(state.ui.uiScale)} origin-top`}>
         <div className="flex shrink-0 items-center gap-2 pl-1 pr-2" aria-hidden="true">
           <span className="text-[22px] text-accent">
             <IconLogo />
@@ -40,6 +42,12 @@ export function TopBar({ interacting }: TopBarProps) {
 
         <div className="pointer-events-auto hidden shrink-0 sm:block">
           <ThemeSwitcher />
+        </div>
+
+        <Divider orientation="vertical" className="hidden h-6 lg:block" />
+
+        <div className="pointer-events-auto hidden lg:block">
+          <ToolbarScaleControl />
         </div>
 
         <Divider orientation="vertical" className="h-6" />

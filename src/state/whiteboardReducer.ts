@@ -48,6 +48,9 @@ export const INITIAL_STATE: DocumentState = {
     moreOpen: false,
     toast: null,
     editingTextId: null,
+    uiScale: 'default',
+    toolDockCollapsed: false,
+    propertiesCollapsed: false,
   },
   lastSaved: null,
 }

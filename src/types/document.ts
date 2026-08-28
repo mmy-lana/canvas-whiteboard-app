@@ -4,6 +4,8 @@ export type ThemeId = 'navy' | 'chalk' | 'grid'
 
 export type GridType = 'square' | 'dot' | 'isometric'
 
+export type UiScale = 'compact' | 'default' | 'large'
+
 export interface GridConfig {
   type: GridType
   size: number
@@ -66,6 +68,12 @@ export interface UiState {
   toast: ToastState | null
   /** Id of the text shape currently open in the in-canvas editor (null = none). */
   editingTextId: string | null
+  /** UI scale for the floating toolbars (compact/default/large). */
+  uiScale: UiScale
+  /** Desktop tool dock collapsed to a tiny floating icon. */
+  toolDockCollapsed: boolean
+  /** Desktop property bar minimized to a thin bar. */
+  propertiesCollapsed: boolean
 }
 
 export interface DocumentState {

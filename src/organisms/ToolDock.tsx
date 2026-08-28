@@ -1,6 +1,9 @@
 import type { ToolId } from '../types/document'
 import { useWhiteboard } from '../state/WhiteboardContext'
 import { ToolbarGroup } from '../molecules/ToolbarGroup'
+import { IconButton } from '../atoms/IconButton'
+import { IconChevronLeft, IconChevronRight } from '../atoms/icons'
+import { toolbarScaleClass } from '../molecules/toolbarScale'
 
 export interface ToolDockProps {
   interacting: boolean
@@ -21,18 +24,38 @@ export function ToolDock({ interacting }: ToolDockProps) {
     <>
       <div
         inert={interacting}
-        className="glass-panel pointer-events-none fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl p-2 shadow-xl lg:flex"
+        className={`glass-panel pointer-events-none fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl p-2 shadow-xl lg:flex ${toolbarScaleClass(state.ui.uiScale)} origin-left ${state.ui.toolDockCollapsed ? 'w-12' : 'w-auto'}`}
       >
-        {GROUPS.map((group) => (
-          <div key={group.label} className="pointer-events-auto">
-            <ToolbarGroup
-              label={group.label}
-              tools={group.tools}
-              activeTool={state.tool}
-              onSelect={onSelect}
-            />
-          </div>
-        ))}
+        <span className="pointer-events-auto">
+          {state.ui.toolDockCollapsed ? (
+            <IconButton
+              label="Expand tool dock"
+              size="sm"
+              onClick={() => dispatch({ type: 'SET_UI', patch: { toolDockCollapsed: false } })}
+            >
+              <IconChevronRight />
+            </IconButton>
+          ) : (
+            <IconButton
+              label="Collapse tool dock"
+              size="sm"
+              onClick={() => dispatch({ type: 'SET_UI', patch: { toolDockCollapsed: true } })}
+            >
+              <IconChevronLeft />
+            </IconButton>
+          )}
+        </span>
+        {!state.ui.toolDockCollapsed &&
+          GROUPS.map((group) => (
+            <div key={group.label} className="pointer-events-auto">
+              <ToolbarGroup
+                label={group.label}
+                tools={group.tools}
+                activeTool={state.tool}
+                onSelect={onSelect}
+              />
+            </div>
+          ))}
       </div>
 
       <div

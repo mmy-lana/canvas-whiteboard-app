@@ -2,6 +2,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { useWhiteboard } from '../state/WhiteboardContext'
 import { IconButton } from '../atoms/IconButton'
 import { ThemeSwitcher } from '../molecules/ThemeSwitcher'
+import { ToolbarScaleControl } from '../molecules/ToolbarScaleControl'
 import { IconExport, IconHelp, IconMore, IconOpen, IconPresent } from '../atoms/icons'
 
 export interface MoreMenuProps {
@@ -34,6 +35,10 @@ export function MoreMenu({ interacting }: MoreMenuProps) {
         >
           <div className="mb-2 px-2 pt-1">
             <ThemeSwitcher />
+          </div>
+          <div className="mb-2 px-2">
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-muted">Toolbar size</p>
+            <ToolbarScaleControl />
           </div>
           <div className="mb-1.5 flex flex-col gap-0.5">
             <button

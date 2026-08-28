@@ -426,3 +426,19 @@ export function IconChevronRight(props: IconProps) {
     </svg>
   )
 }
+
+export function IconChevronUp(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M6 14l6-6 6 6" />
+    </svg>
+  )
+}
+
+export function IconChevronDown(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M6 10l6 6 6-6" />
+    </svg>
+  )
+}
