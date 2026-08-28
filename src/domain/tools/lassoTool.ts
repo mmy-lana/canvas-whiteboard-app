@@ -29,6 +29,9 @@ export const lassoTool: ToolController = {
     const additive = new Set(ctx.getState().selectedIds)
     const ids = selectShapesInPolygon(ctx.getShapes(), polygon, ctx.getCamera(), additive)
     ctx.dispatch({ type: 'SELECT', ids })
+    // Auto-switch only when the lasso enclosed at least one shape that was not
+    // already selected — a shift-lasso over an empty area must stay on Lasso.
+    if (ids.some((id) => !additive.has(id))) ctx.dispatch({ type: 'SET_TOOL', tool: 'select' })
     t.mode = 'idle'
     t.lassoPts = null
     ctx.requestRender()

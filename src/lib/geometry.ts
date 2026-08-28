@@ -142,3 +142,67 @@ export function polyArea(points: Vec2[]): number {
 export function rectsIntersect(a: Bounds, b: Bounds): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 }
+
+/** True if segments ab and cd properly cross (or touch) in 2D. */
+export function segmentsIntersect(a: Vec2, b: Vec2, c: Vec2, d: Vec2): boolean {
+  const o1 = orientation(a, b, c)
+  const o2 = orientation(a, b, d)
+  const o3 = orientation(c, d, a)
+  const o4 = orientation(c, d, b)
+  // Proper crossing: endpoints of each segment lie on opposite sides of the other.
+  if (o1 * o2 < 0 && o3 * o4 < 0) return true
+  // Collinear touching: endpoint lying on the other segment.
+  if (o1 === 0 && onSegment(a, b, c)) return true
+  if (o2 === 0 && onSegment(a, b, d)) return true
+  if (o3 === 0 && onSegment(c, d, a)) return true
+  if (o4 === 0 && onSegment(c, d, b)) return true
+  return false
+}
+
+/** True if any rect corner is inside the polygon, any polygon vertex inside the
+ *  rect, or any polygon edge crosses any rect edge. */
+export function polygonIntersectsRect(rect: Bounds, poly: Vec2[]): boolean {
+  if (poly.length < 3) return false
+  const rectPts: Vec2[] = [
+    { x: rect.x, y: rect.y },
+    { x: rect.x + rect.w, y: rect.y },
+    { x: rect.x + rect.w, y: rect.y + rect.h },
+    { x: rect.x, y: rect.y + rect.h },
+  ]
+  // Any polygon vertex inside the rect?
+  for (const v of poly) {
+    if (pointInRect(v, rect)) return true
+  }
+  // Any rect corner inside the polygon?
+  if (rectPts.some((c) => pointInPolygon(c, poly))) return true
+  // Any polygon edge crossing any rect edge?
+  const rectEdges: [Vec2, Vec2][] = [
+    [rectPts[0], rectPts[1]],
+    [rectPts[1], rectPts[2]],
+    [rectPts[2], rectPts[3]],
+    [rectPts[3], rectPts[0]],
+  ]
+  for (let i = 0; i < poly.length; i += 1) {
+    const a = poly[i]
+    const b = poly[(i + 1) % poly.length]
+    for (const [c, d] of rectEdges) {
+      if (segmentsIntersect(a, b, c, d)) return true
+    }
+  }
+  return false
+}
+
+/** Orientation of the ordered triple (a, b, c): <0 CW, >0 CCW, 0 collinear. */
+function orientation(a: Vec2, b: Vec2, c: Vec2): number {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+}
+
+/** True if point c lies on segment ab (assumes collinear). */
+function onSegment(a: Vec2, b: Vec2, c: Vec2): boolean {
+  return (
+    Math.min(a.x, b.x) <= c.x &&
+    c.x <= Math.max(a.x, b.x) &&
+    Math.min(a.y, b.y) <= c.y &&
+    c.y <= Math.max(a.y, b.y)
+  )
+}

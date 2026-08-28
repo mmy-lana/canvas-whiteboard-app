@@ -1,33 +1,36 @@
 import type { Camera } from '../../types/document'
 import type { Shape } from '../../types/shapes'
 import type { Vec2 } from '../../types/common'
-import { bboxOf } from '../shapes/shapeGeometry'
-import { boundsToScreen } from '../../lib/transform'
-import { pointInPolygon, rectsIntersect } from '../../lib/geometry'
+import { bboxOf, centerOf } from '../shapes/shapeGeometry'
+import { screenToWorld, boundsToScreen } from '../../lib/transform'
+import { isPointShape } from '../../lib/classify'
+import { pointInPolygon, polygonIntersectsRect, rectsIntersect, rotatedCorners } from '../../lib/geometry'
 import { unionSets } from '../../lib/set'
 
 export { pointInPolygon }
 
-/** Shapes whose screen-space bbox corners or center fall inside the polygon. */
+/** Shapes whose world-space vertices, center, or bbox intersect the lasso polygon. */
 export function selectShapesInPolygon(
   shapes: Shape[],
-  polygon: Vec2[],
+  polygonScreen: Vec2[],
   camera: Camera,
   additiveTo: ReadonlySet<string>,
 ): string[] {
-  if (polygon.length < 3) return [...additiveTo]
+  if (polygonScreen.length < 3) return [...additiveTo]
+  const poly = polygonScreen.map((p) => screenToWorld(p, camera))
   const selected = new Set(additiveTo)
   for (const shape of shapes) {
     if (selected.has(shape.id)) continue
-    const screen = boundsToScreen(bboxOf(shape), camera)
-    const corners: Vec2[] = [
-      { x: screen.x, y: screen.y },
-      { x: screen.x + screen.w, y: screen.y },
-      { x: screen.x + screen.w, y: screen.y + screen.h },
-      { x: screen.x, y: screen.y + screen.h },
-    ]
-    const center = { x: screen.x + screen.w / 2, y: screen.y + screen.h / 2 }
-    if (pointInPolygon(center, polygon) || corners.some((c) => pointInPolygon(c, polygon))) {
+    const bbox = bboxOf(shape)
+    const center = centerOf(shape)
+    const vertices = isPointShape(shape)
+      ? shape.points
+      : rotatedCorners({ x: shape.x, y: shape.y, w: shape.w, h: shape.h }, shape.rotation)
+    if (
+      polygonIntersectsRect(bbox, poly) ||
+      vertices.some((v) => pointInPolygon(v, poly)) ||
+      pointInPolygon(center, poly)
+    ) {
       selected.add(shape.id)
     }
   }
