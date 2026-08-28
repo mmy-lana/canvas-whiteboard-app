@@ -223,7 +223,7 @@ export function whiteboardReducer(state: DocumentState, action: Action): Documen
     case 'LOAD_DOCUMENT': {
       const payload = action.payload
       const theme = getTheme(payload.theme)
-      return {
+      const nextState: DocumentState = {
         ...INITIAL_STATE,
         shapes: payload.shapes,
         camera: payload.camera,
@@ -232,6 +232,10 @@ export function whiteboardReducer(state: DocumentState, action: Action): Documen
         frames: payload.frames,
         currentStyle: { ...state.currentStyle, stroke: theme.defaultStroke },
         lastSaved: null,
+      }
+      return {
+        ...nextState,
+        lastSaved: serializeForDirty(nextState),
       }
     }
 

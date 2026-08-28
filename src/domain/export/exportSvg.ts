@@ -48,8 +48,16 @@ function strokeAttrs(shape: Shape): string {
   )
 }
 
+function strokeOnlyAttrs(shape: Shape): string {
+  return (
+    `stroke="${esc(shape.style.stroke)}" stroke-width="${num(shape.style.strokeWidth)}"` +
+    ` fill="none" stroke-linecap="round" stroke-linejoin="round"${dashAttr(shape.style.dash)}${opacityAttr(shape.style.opacity)}`
+  )
+}
+
 function shapeToSvg(shape: Shape, theme: Theme): string {
   const attrs = strokeAttrs(shape)
+  const lineAttrs = strokeOnlyAttrs(shape)
   switch (shape.type) {
     case 'freehand': {
       const pts = shape.points
@@ -60,7 +68,7 @@ function shapeToSvg(shape: Shape, theme: Theme): string {
       return `<line x1="${num(shape.points[0].x)}" y1="${num(shape.points[0].y)}" x2="${num(shape.points[1].x)}" y2="${num(shape.points[1].y)}"${attrs}/>`
     case 'arrow': {
       const [a, b] = shape.points
-      const body = `<line x1="${num(a.x)}" y1="${num(a.y)}" x2="${num(b.x)}" y2="${num(b.y)}"${attrs.replace(`fill="${shape.style.fill}"`, 'fill="none"')}/>`
+      const body = `<line x1="${num(a.x)}" y1="${num(a.y)}" x2="${num(b.x)}" y2="${num(b.y)}"${lineAttrs}/>`
       const heads = arrowHeadPolygons(shape)
         .map(
           (poly) =>
@@ -106,9 +114,9 @@ function shapeToSvg(shape: Shape, theme: Theme): string {
     }
     case 'dimension': {
       const geo = dimensionGeometry(shape)
-      const line = `<line x1="${num(geo.aOff.x)}" y1="${num(geo.aOff.y)}" x2="${num(geo.bOff.x)}" y2="${num(geo.bOff.y)}"${attrs.replace(`fill="${shape.style.fill}"`, 'fill="none"')}/>`
-      const tickA = `<line x1="${num(geo.a.x - geo.n.x * 10)}" y1="${num(geo.a.y - geo.n.y * 10)}" x2="${num(geo.a.x + geo.n.x * 10)}" y2="${num(geo.a.y + geo.n.y * 10)}"${attrs.replace(`fill="${shape.style.fill}"`, 'fill="none"')}/>`
-      const tickB = `<line x1="${num(geo.b.x - geo.n.x * 10)}" y1="${num(geo.b.y - geo.n.y * 10)}" x2="${num(geo.b.x + geo.n.x * 10)}" y2="${num(geo.b.y + geo.n.y * 10)}"${attrs.replace(`fill="${shape.style.fill}"`, 'fill="none"')}/>`
+      const line = `<line x1="${num(geo.aOff.x)}" y1="${num(geo.aOff.y)}" x2="${num(geo.bOff.x)}" y2="${num(geo.bOff.y)}"${lineAttrs}/>`
+      const tickA = `<line x1="${num(geo.a.x - geo.n.x * 10)}" y1="${num(geo.a.y - geo.n.y * 10)}" x2="${num(geo.a.x + geo.n.x * 10)}" y2="${num(geo.a.y + geo.n.y * 10)}"${lineAttrs}/>`
+      const tickB = `<line x1="${num(geo.b.x - geo.n.x * 10)}" y1="${num(geo.b.y - geo.n.y * 10)}" x2="${num(geo.b.x + geo.n.x * 10)}" y2="${num(geo.b.y + geo.n.y * 10)}"${lineAttrs}/>`
       const label = `<text x="${num(geo.labelPos.x)}" y="${num(geo.labelPos.y)}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="${esc(shape.style.stroke)}" text-anchor="middle">${esc(formatDistance(geo.length))}</text>`
       return line + tickA + tickB + label
     }

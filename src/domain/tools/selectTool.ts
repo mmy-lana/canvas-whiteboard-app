@@ -31,9 +31,10 @@ function startMove(ctx: ToolContext, ids: string[]): void {
   const t = ctx.transient
   const shapes = ctx.getShapes()
   const idsSet = new Set(ids)
+  const targetShapes = shapes.filter((s) => idsSet.has(s.id)).map((s) => structuredClone(s))
   t.mode = 'move'
-  t.dragStartShapes = shapes.filter((s) => idsSet.has(s.id)).map((s) => structuredClone(s))
-  t.dragStartBounds = selectionBounds(ctx)
+  t.dragStartShapes = targetShapes
+  t.dragStartBounds = unionBoundsMany(targetShapes.map((s) => bboxOf(s)))
   t.startWorld = ctx.screenToWorld({ x: t.dragStartPointer?.x ?? 0, y: t.dragStartPointer?.y ?? 0 })
 }
 

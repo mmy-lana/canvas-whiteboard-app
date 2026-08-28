@@ -49,17 +49,25 @@ export function normalizeBlueprintFile(data: unknown): SerializedDocument {
       visible: gridRaw.visible !== false,
     },
     frames: Array.isArray(d.frames)
-      ? d.frames.filter((f): f is SerializedDocument['frames'][number] => {
-          if (typeof f !== 'object' || f === null) return false
-          const frame = f as Record<string, unknown>
-          return (
-            typeof frame.id === 'string' &&
-            typeof frame.x === 'number' &&
-            typeof frame.y === 'number' &&
-            typeof frame.w === 'number' &&
-            typeof frame.h === 'number'
-          )
-        })
+      ? d.frames
+          .filter((f): f is Record<string, unknown> => {
+            if (typeof f !== 'object' || f === null) return false
+            return (
+              typeof f.id === 'string' &&
+              typeof f.x === 'number' &&
+              typeof f.y === 'number' &&
+              typeof f.w === 'number' &&
+              typeof f.h === 'number'
+            )
+          })
+          .map((f) => ({
+            id: String(f.id),
+            title: typeof f.title === 'string' ? f.title : 'Frame',
+            x: Number(f.x),
+            y: Number(f.y),
+            w: Number(f.w),
+            h: Number(f.h),
+          }))
       : [],
     shapes,
   }
