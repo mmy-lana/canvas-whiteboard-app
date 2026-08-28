@@ -34,7 +34,7 @@ export function PropertiesPanel({ interacting }: PropertiesPanelProps) {
       {showBar && (
         <div
           inert={interacting}
-          className={`glass-panel pointer-events-none fixed left-1/2 top-16 z-10 hidden w-max max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl px-4 py-3 shadow-xl md:block lg:top-20 ${toolbarScaleClass(state.ui.uiScale)} origin-top`}
+          className={`glass-panel pointer-events-none fixed left-1/2 top-16 z-10 hidden w-max max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl shadow-xl md:block lg:top-20 ${toolbarScaleClass(state.ui.uiScale)}`}
         >
           {state.ui.propertiesCollapsed ? (
             <div className="pointer-events-auto flex items-center gap-2">

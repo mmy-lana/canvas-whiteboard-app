@@ -24,7 +24,7 @@ export function ToolDock({ interacting }: ToolDockProps) {
     <>
       <div
         inert={interacting}
-        className={`glass-panel pointer-events-none fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl p-2 shadow-xl lg:flex ${toolbarScaleClass(state.ui.uiScale)} origin-left ${state.ui.toolDockCollapsed ? 'w-12' : 'w-auto'}`}
+        className={`glass-panel pointer-events-none fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center rounded-2xl shadow-xl lg:flex ${toolbarScaleClass(state.ui.uiScale)} ${state.ui.toolDockCollapsed ? 'w-12' : 'w-auto'}`}
       >
         <span className="pointer-events-auto">
           {state.ui.toolDockCollapsed ? (
