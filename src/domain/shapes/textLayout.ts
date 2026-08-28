@@ -11,37 +11,53 @@ export function measureText(
   text: string,
   fontSize: number,
 ): { width: number; height: number } {
-  if (!ctx) return { width: estimateTextWidth(text, fontSize), height: fontSize * 1.25 }
+  const lines = text.split('\n')
+  if (!ctx) {
+    const maxLen = Math.max(...lines.map((l) => l.length), 1)
+    return { width: maxLen * fontSize * 0.58, height: lines.length * fontSize * 1.25 }
+  }
   ctx.save()
   ctx.font = textFont(fontSize)
-  const metrics = ctx.measureText(text)
+  let maxWidth = 0
+  for (const line of lines) {
+    const w = ctx.measureText(line || ' ').width
+    if (w > maxWidth) maxWidth = w
+  }
   ctx.restore()
-  return { width: metrics.width, height: fontSize * 1.25 }
+  return { width: maxWidth, height: Math.max(1, lines.length) * fontSize * 1.25 }
 }
 
-/** Wrap text to `maxWidth` (world units) at the given font size. */
+/** Wrap text to `maxWidth` (world units) at the given font size, preserving explicit newlines. */
 export function wrapLines(
   ctx: CanvasRenderingContext2D | null,
   text: string,
   maxWidth: number,
   fontSize: number,
 ): string[] {
-  const words = text.split(/(\s+)/)
-  if (words.length === 0) return []
-  const lines: string[] = []
-  let current = ''
-  for (const word of words) {
-    const candidate = current + word
-    const width = ctx ? measureText(ctx, candidate, fontSize).width : estimateTextWidth(candidate, fontSize)
-    if (width > maxWidth && current !== '') {
-      lines.push(current.trim())
-      current = word.trimStart()
-    } else {
-      current = candidate
+  const paragraphs = text.split('\n')
+  const outLines: string[] = []
+
+  for (const paragraph of paragraphs) {
+    if (paragraph === '') {
+      outLines.push('')
+      continue
     }
+    const words = paragraph.split(/(\s+)/)
+    let current = ''
+    for (const word of words) {
+      const candidate = current + word
+      const width = ctx ? measureText(ctx, candidate, fontSize).width : estimateTextWidth(candidate, fontSize)
+      if (width > maxWidth && current.trim() !== '') {
+        outLines.push(current.trimEnd())
+        current = word.trimStart()
+      } else {
+        current = candidate
+      }
+    }
+    if (current !== '') outLines.push(current.trimEnd())
   }
-  if (current.trim() !== '') lines.push(current.trim())
-  return lines.length > 0 ? lines : [text]
+
+  return outLines.length > 0 ? outLines : ['']
 }
 
 export function lineHeight(fontSize: number): number {
