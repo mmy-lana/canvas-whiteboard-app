@@ -64,6 +64,9 @@ export function renderScene(input: SceneRenderInput): void {
   applyCameraToCtx(ctx, camera, dpr)
 
   for (const shape of shapes) {
+    if (transient.editingText && transient.editingText.shape.id === shape.id) {
+      continue
+    }
     drawShape(ctx, shape, theme)
   }
 

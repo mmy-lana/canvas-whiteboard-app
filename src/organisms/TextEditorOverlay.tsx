@@ -47,12 +47,16 @@ function TextEditor({ shape }: { shape: TextShape }) {
     return () => cancelAnimationFrame(raf)
   }, [])
 
+  const zoom = state.camera.zoom
   const screen = boundsToScreen(bboxOf(shape), state.camera)
+  const screenFontSize = Math.max(12, shape.fontSize * zoom)
+  const screenLineHeight = screenFontSize * 1.25
+
   const rect: EditorRect = {
-    left: screen.x,
-    top: screen.y,
-    width: Math.max(screen.w, 120),
-    height: Math.max(screen.h, 28),
+    left: screen.x - 4,
+    top: screen.y - 4,
+    width: Math.max(screen.w + 24, 140),
+    height: Math.max(screen.h + 8, screenLineHeight + 12),
   }
 
   const commit = () => {
@@ -79,7 +83,7 @@ function TextEditor({ shape }: { shape: TextShape }) {
 
   return (
     <div
-      className="pointer-events-none absolute z-10"
+      className="pointer-events-none absolute z-30"
       style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
     >
       <textarea
@@ -95,10 +99,12 @@ function TextEditor({ shape }: { shape: TextShape }) {
         spellCheck={false}
         autoCapitalize="sentences"
         autoCorrect="off"
-        className="pointer-events-auto h-full w-full resize-none overflow-hidden rounded-sm bg-transparent p-0 text-left align-top outline-none"
+        className="pointer-events-auto h-full w-full resize-none overflow-visible rounded-md border border-accent bg-panel-solid px-1.5 py-1 text-left align-top shadow-lg outline-none"
         style={{
-          color: theme.textColor,
-          font: `600 ${shape.fontSize}px ui-sans-serif, system-ui, sans-serif`,
+          color: shape.style.stroke || theme.textColor,
+          fontSize: `${screenFontSize}px`,
+          fontWeight: 600,
+          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
           lineHeight: 1.25,
         }}
       />
