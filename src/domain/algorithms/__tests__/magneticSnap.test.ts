@@ -99,4 +99,43 @@ describe('rebindConnectors', () => {
       expect(rebound.points[1]).toEqual({ x: 100, y: 0 })
     }
   })
+
+  it('rebinds connectors live when multiple bound shapes move together', () => {
+    const rectA = createRectFrom(0, 0, 100, 60, STYLE)
+    const rectB = createRectFrom(300, 0, 100, 60, STYLE)
+    const dim = createDimension(
+      { x: 100, y: 30 },
+      { x: 300, y: 30 },
+      STYLE,
+      { start: { shapeId: rectA.id, side: 'right' }, end: { shapeId: rectB.id, side: 'left' } },
+    )
+    // Simulate a multi-select drag preview: both targets move, connector follows.
+    const movedA: Shape = { ...rectA, x: 50, y: 20 }
+    const movedB: Shape = { ...rectB, x: 350, y: 20 }
+    const next = rebindConnectors([movedA, movedB, dim])
+    const rebound = next.find((s) => s.id === dim.id)
+    if (rebound?.type === 'dimension') {
+      expect(rebound.points[0]).toEqual({ x: 150, y: 50 })
+      expect(rebound.points[1]).toEqual({ x: 350, y: 50 })
+    }
+  })
+
+  it('rebinds a bound arrow endpoint when its target is moved and rotated', () => {
+    const rect = createRectFrom(0, 0, 100, 60, STYLE)
+    const arrow = createArrow(
+      { x: -20, y: 30 },
+      { x: 100, y: 30 },
+      STYLE,
+      { end: { shapeId: rect.id, side: 'right' } },
+    )
+    const rotated = { ...rect, x: 100, y: 0, rotation: Math.PI / 2 }
+    const next = rebindConnectors([rotated, arrow])
+    const rebound = next.find((s) => s.id === arrow.id)
+    if (rebound?.type === 'arrow') {
+      // Right connection point of a rect at (100,0,100,60) rotated 90° about its
+      // center (150,30): the local right point (200,30) maps to (150,80).
+      expect(rebound.points[1].x).toBeCloseTo(150)
+      expect(rebound.points[1].y).toBeCloseTo(80)
+    }
+  })
 })
