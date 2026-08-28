@@ -32,14 +32,21 @@ export function PropertiesPanel({ interacting }: PropertiesPanelProps) {
       {showBar && (
         <div
           inert={interacting}
-          className="glass-panel fixed left-1/2 top-16 z-10 hidden w-max max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl px-4 py-3 shadow-xl md:block lg:top-20"
+          className="glass-panel pointer-events-none fixed left-1/2 top-16 z-10 hidden w-max max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl px-4 py-3 shadow-xl md:block lg:top-20"
         >
-          <PropertyBar />
+          <div className="pointer-events-auto">
+            <PropertyBar />
+          </div>
         </div>
       )}
 
-      <div inert={interacting} className="fixed bottom-24 left-3 z-20 md:hidden">
-        <Button variant="secondary" size="sm" onClick={() => dispatch({ type: 'SET_UI', patch: { propertiesOpen: true } })}>
+      <div inert={interacting} className="pointer-events-none fixed bottom-24 left-3 z-20 md:hidden">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="pointer-events-auto"
+          onClick={() => dispatch({ type: 'SET_UI', patch: { propertiesOpen: true } })}
+        >
           <IconBrush />
           Tune
         </Button>

@@ -77,12 +77,12 @@ export function MinimapRadar() {
   }
 
   return (
-    <div className="glass-panel fixed bottom-4 right-4 z-10 hidden overflow-hidden rounded-xl p-1.5 shadow-xl md:block">
+    <div className="glass-panel pointer-events-none fixed bottom-4 right-4 z-10 hidden overflow-hidden rounded-xl p-1.5 shadow-xl md:block">
       <canvas
         ref={canvasRef}
         width={MAP_W * 2}
         height={MAP_H * 2}
-        className="block h-[120px] w-[180px] cursor-pointer rounded-lg"
+        className="pointer-events-auto block h-[120px] w-[180px] cursor-pointer rounded-lg"
         onPointerDown={onPointerDown}
         aria-label="Minimap overview — click to pan"
       />
