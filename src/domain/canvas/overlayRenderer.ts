@@ -112,7 +112,7 @@ export function drawOverlay(opts: OverlayOptions): void {
       ctx.save()
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.strokeStyle = theme.selection
-      ctx.lineWidth = 1.5 / Math.min(1, camera.zoom)
+      ctx.lineWidth = 1.5
       ctx.setLineDash([6, 4])
       drawScreenRect(ctx, screen)
       ctx.setLineDash([])

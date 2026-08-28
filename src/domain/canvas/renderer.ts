@@ -58,7 +58,7 @@ export function renderScene(input: SceneRenderInput): void {
   ctx.fillRect(0, 0, viewport.width, viewport.height)
 
   if (grid.visible && gridCache) {
-    ctx.drawImage(gridCache, 0, 0)
+    ctx.drawImage(gridCache, 0, 0, viewport.width, viewport.height)
   }
 
   applyCameraToCtx(ctx, camera, dpr)

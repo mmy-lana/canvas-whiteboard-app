@@ -46,7 +46,7 @@ export async function exportToRaster(shapes: Shape[], options: RasterExportOptio
       zoom: 1,
     }
     const cache = renderGridCache({ theme, grid: options.grid, camera: gridCamera, viewport: gridViewport })
-    ctx.drawImage(cache, 0, 0)
+    ctx.drawImage(cache, 0, 0, viewBox.w, viewBox.h)
   }
 
   // World-to-export transform: viewBox origin maps to the padding origin.
