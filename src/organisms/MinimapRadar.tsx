@@ -3,6 +3,7 @@ import { useWhiteboard } from '../state/WhiteboardContext'
 import { getTheme } from '../domain/themes/themes'
 import { bboxOf } from '../domain/shapes/shapeGeometry'
 import { unionBoundsMany } from '../lib/geometry'
+import { drawShape } from '../domain/shapes/shapeRenderers'
 
 const MAP_W = 180
 const MAP_H = 120
@@ -38,31 +39,41 @@ export function MinimapRadar() {
     ctx.fillStyle = theme.canvasBg
     ctx.fillRect(0, 0, MAP_W, MAP_H)
 
-    const bounds = unionBoundsMany(state.shapes.map((s) => bboxOf(s))) ?? { x: -300, y: -200, w: 600, h: 400 }
-    const layout = computeLayout(bounds)
+    const vp = engine.getViewport()
+    const vpWorld = {
+      x: state.camera.x,
+      y: state.camera.y,
+      w: vp.width / state.camera.zoom,
+      h: vp.height / state.camera.zoom,
+    }
+    const shapeBounds = unionBoundsMany(state.shapes.map((s) => bboxOf(s)))
+    const fullBounds = shapeBounds
+      ? {
+          x: Math.min(shapeBounds.x, vpWorld.x),
+          y: Math.min(shapeBounds.y, vpWorld.y),
+          w: Math.max(shapeBounds.x + shapeBounds.w, vpWorld.x + vpWorld.w) - Math.min(shapeBounds.x, vpWorld.x),
+          h: Math.max(shapeBounds.y + shapeBounds.h, vpWorld.y + vpWorld.h) - Math.min(shapeBounds.y, vpWorld.y),
+        }
+      : vpWorld
+
+    const layout = computeLayout(fullBounds)
     layoutRef.current = layout
 
     ctx.save()
     ctx.translate(layout.offsetX, layout.offsetY)
     ctx.scale(layout.scale, layout.scale)
     for (const shape of state.shapes) {
-      const b = bboxOf(shape)
-      ctx.strokeStyle = theme.defaultStroke
-      ctx.globalAlpha = 0.7
-      ctx.lineWidth = 2 / layout.scale
-      ctx.strokeRect(b.x, b.y, b.w, b.h)
+      drawShape(ctx, shape, theme)
     }
-    ctx.globalAlpha = 1
     for (const frame of state.frames) {
       ctx.strokeStyle = theme.frameStroke
       ctx.lineWidth = 2 / layout.scale
       ctx.strokeRect(frame.x, frame.y, frame.w, frame.h)
     }
-    // Viewport rect.
-    const vp = engine.getViewport()
+    // Viewport camera boundary
     ctx.strokeStyle = theme.accent
     ctx.lineWidth = 2 / layout.scale
-    ctx.strokeRect(state.camera.x, state.camera.y, vp.width / state.camera.zoom, vp.height / state.camera.zoom)
+    ctx.strokeRect(vpWorld.x, vpWorld.y, vpWorld.w, vpWorld.h)
     ctx.restore()
   }, [state.shapes, state.frames, state.camera, state.theme, engine])
 

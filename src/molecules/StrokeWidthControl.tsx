@@ -13,7 +13,7 @@ export function StrokeWidthControl({ value, onChange }: StrokeWidthControlProps)
       max={24}
       step={1}
       label="Stroke width"
-      valueLabel={`${value} px`}
+      unit="px"
       onValueChange={onChange}
     />
   )

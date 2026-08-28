@@ -65,8 +65,9 @@ export function SegmentedControl<T extends string | number>({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
+      onPointerDown={(e) => e.stopPropagation()}
       className={clsx(
-        'inline-flex items-center gap-0.5 rounded-lg border border-edge bg-hover p-0.5',
+        'pointer-events-auto inline-flex items-center gap-0.5 rounded-lg border border-edge bg-hover p-0.5',
         size === 'sm' ? 'h-8' : 'h-9',
         className,
       )}
@@ -82,13 +83,15 @@ export function SegmentedControl<T extends string | number>({
             title={option.title ?? option.label?.toString()}
             disabled={disabled || option.disabled}
             onClick={() => onChange(option.value)}
+            onPointerDown={(e) => e.stopPropagation()}
             tabIndex={selected ? 0 : -1}
             className={clsx(
-              'inline-flex items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors duration-150',
+              'inline-flex cursor-pointer items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors duration-150',
               size === 'sm' ? 'h-6.5' : 'h-7',
               'disabled:cursor-not-allowed disabled:opacity-40',
               'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
               selected ? 'bg-panel-solid text-ink shadow-sm' : 'text-ink-muted hover:text-ink',
+              'active:bg-hover active:scale-[0.98]',
             )}
           >
             {option.label}

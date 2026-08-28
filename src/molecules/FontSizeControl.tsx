@@ -14,7 +14,7 @@ export function FontSizeControl({ value, onChange }: FontSizeControlProps) {
       max={72}
       step={1}
       label="Font size"
-      valueLabel={`${value} px`}
+      unit="px"
       onValueChange={onChange}
     />
   )

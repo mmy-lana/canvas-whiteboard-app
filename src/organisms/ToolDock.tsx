@@ -24,7 +24,10 @@ export function ToolDock({ interacting }: ToolDockProps) {
     <>
       <div
         inert={interacting}
-        className={`glass-panel pointer-events-none fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center rounded-2xl shadow-xl lg:flex ${toolbarScaleClass(state.ui.uiScale)} ${state.ui.toolDockCollapsed ? 'w-12' : 'w-auto'}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        className={`glass-panel pointer-events-auto origin-left fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center rounded-2xl shadow-xl lg:flex ${toolbarScaleClass(state.ui.uiScale)} ${state.ui.toolDockCollapsed ? 'w-12' : 'w-auto'}`}
       >
         <span className="pointer-events-auto">
           {state.ui.toolDockCollapsed ? (
@@ -60,7 +63,10 @@ export function ToolDock({ interacting }: ToolDockProps) {
 
       <div
         inert={interacting}
-        className="glass-panel pointer-events-none safe-bottom fixed inset-x-3 bottom-3 z-20 rounded-2xl p-2 shadow-xl lg:hidden"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        className="glass-panel pointer-events-auto safe-bottom fixed inset-x-3 bottom-3 z-20 rounded-2xl p-2 shadow-xl lg:hidden"
       >
         <div className="flex items-center justify-around gap-1 overflow-x-auto scrollbar-thin">
           {GROUPS.map((group) => (

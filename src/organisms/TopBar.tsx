@@ -30,7 +30,12 @@ export function TopBar({ interacting }: TopBarProps) {
 
   return (
     <header inert={interacting} className="safe-top pointer-events-none fixed inset-x-0 top-0 z-20">
-      <div className={`glass-panel pointer-events-none mx-auto mt-3 flex max-w-[calc(100vw-1.5rem)] items-center overflow-x-auto rounded-2xl shadow-xl scrollbar-thin lg:mt-4 ${toolbarScaleClass(state.ui.uiScale)}`}>
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        className={`glass-panel pointer-events-auto origin-top mx-auto mt-3 flex max-w-[calc(100vw-1.5rem)] items-center overflow-x-auto rounded-2xl shadow-xl scrollbar-thin lg:mt-4 ${toolbarScaleClass(state.ui.uiScale)}`}
+      >
         <div className="flex shrink-0 items-center gap-2 pl-1 pr-2" aria-hidden="true">
           <span className="text-[22px] text-accent">
             <IconLogo />

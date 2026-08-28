@@ -16,7 +16,7 @@ export function ThemeSwitcher() {
         label: (
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-2.5 w-2.5 rounded-full border border-edge"
+              className="h-3 w-3 rounded-sm border border-edge"
               style={{ backgroundColor: theme.canvasBg }}
             />
             {theme.name}

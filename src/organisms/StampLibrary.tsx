@@ -34,7 +34,10 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
   return (
     <aside
       inert={interacting}
-      className={`glass-panel pointer-events-none fixed right-4 top-1/2 z-20 -translate-y-1/2 rounded-2xl shadow-xl ${toolbarScaleClass(state.ui.uiScale)} ${state.ui.stampsOpen ? 'w-64' : 'w-12'}`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      className={`glass-panel pointer-events-auto origin-right fixed right-4 top-1/2 z-20 -translate-y-1/2 rounded-2xl shadow-xl ${toolbarScaleClass(state.ui.uiScale)} ${state.ui.stampsOpen ? 'w-64' : 'w-12'}`}
     >
       {state.ui.stampsOpen ? (
         <div className="mb-2 flex items-center justify-between px-1">

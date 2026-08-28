@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 import { useWhiteboard } from '../state/WhiteboardContext'
 import { getTheme } from '../domain/themes/themes'
 import { ColorSwatch } from '../atoms/ColorSwatch'
@@ -8,11 +10,20 @@ export interface ColorPaletteProps {
   onChange(color: string): void
 }
 
-/** Theme-native swatches (default + accent + neon) with a custom picker. */
+/** Normalize #RGB / #RRGGBB / RGB / RRGGBB to lowercase #rrggbb, or null if invalid. */
+function normalizeHex(input: string): string | null {
+  const hex = input.trim().replace(/^#/, '')
+  if (!/^[0-9a-fA-F]{3}$/.test(hex) && !/^[0-9a-fA-F]{6}$/.test(hex)) return null
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
+  return `#${full.toLowerCase()}`
+}
+
+/** Theme-native swatches (default + accent + neon) with a custom picker and hex field. */
 export function ColorPalette({ value, onChange }: ColorPaletteProps) {
   const { state } = useWhiteboard()
   const theme = getTheme(state.theme)
   const colors = [theme.defaultStroke, theme.accent, ...theme.neon]
+  const [hex, setHex] = useState<string | null>(null)
 
   return (
     <div className="flex items-center gap-1.5">
@@ -36,6 +47,28 @@ export function ColorPalette({ value, onChange }: ColorPaletteProps) {
         />
         <span className="pointer-events-none h-4 w-4 rounded-full" style={{ backgroundColor: value }} />
       </label>
+      <input
+        type="text"
+        maxLength={7}
+        value={hex ?? value}
+        onChange={(e) => {
+          const next = e.target.value
+          setHex(next)
+          const normalized = normalizeHex(next)
+          if (normalized) onChange(normalized)
+        }}
+        onBlur={() => setHex(null)}
+        onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+          e.stopPropagation()
+          if (e.key === 'Enter') e.currentTarget.blur()
+        }}
+        onKeyUp={(e: KeyboardEvent<HTMLInputElement>) => e.stopPropagation()}
+        onPointerDown={(e: PointerEvent<HTMLInputElement>) => e.stopPropagation()}
+        aria-label="Hex color"
+        spellCheck={false}
+        autoComplete="off"
+        className="h-6 w-20 rounded-md border border-edge bg-hover px-1.5 font-mono text-xs text-ink-muted focus:border-accent focus:outline-none"
+      />
     </div>
   )
 }

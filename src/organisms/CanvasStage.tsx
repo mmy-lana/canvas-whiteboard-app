@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useWhiteboard } from '../state/WhiteboardContext'
 import { useResizeObserver } from '../hooks/useResizeObserver'
 import { TextEditorOverlay } from './TextEditorOverlay'
@@ -31,6 +31,23 @@ export function CanvasStage({ onInteractionChange }: CanvasStageProps) {
     [engine, onInteractionChange],
   )
 
+  const onPointerCancel = useCallback(() => {
+    onInteractionChange(false)
+    engine.handlePointerCancel()
+  }, [engine, onInteractionChange])
+
+  // Safety net: if a drag's pointerup is lost (pointercancel, window blur
+  // mid-drag, pointer capture release), release the inert freeze on the UI.
+  useEffect(() => {
+    const reset = () => onInteractionChange(false)
+    window.addEventListener('pointerup', reset)
+    window.addEventListener('blur', reset)
+    return () => {
+      window.removeEventListener('pointerup', reset)
+      window.removeEventListener('blur', reset)
+    }
+  }, [onInteractionChange])
+
   return (
     <div ref={containerRef} className="absolute inset-0 overflow-hidden">
       <canvas
@@ -41,7 +58,7 @@ export function CanvasStage({ onInteractionChange }: CanvasStageProps) {
         onPointerDown={onPointerDown}
         onPointerMove={engine.handlePointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={engine.handlePointerCancel}
+        onPointerCancel={onPointerCancel}
         onDoubleClick={engine.handleDoubleClick}
         onDragOver={engine.handleDragOver}
         onDrop={engine.handleDrop}
