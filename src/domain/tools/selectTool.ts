@@ -79,11 +79,11 @@ function resizePreview(ctx: ToolContext, world: Vec2): Shape[] {
   if (shapes.length === 1) {
     const shape = shapes[0]
     if (isBboxShape(shape)) {
-      const b = bboxOf(shape)
       if (shape.rotation !== 0) {
-        const center = rectCenter(b)
+        const local: Bounds = { x: shape.x, y: shape.y, w: shape.w, h: shape.h }
+        const center = rectCenter(local)
         const localPointer = rotatePoint(world, center, -shape.rotation)
-        const localBounds = adjustBounds(b, handle, localPointer)
+        const localBounds = adjustBounds(local, handle, localPointer)
         const resized: Shape = {
           ...shape,
           x: localBounds.x,
@@ -93,6 +93,7 @@ function resizePreview(ctx: ToolContext, world: Vec2): Shape[] {
         }
         return [resized]
       }
+      const b = bboxOf(shape)
       const nb = adjustBounds(b, handle, world)
       const resized: Shape = {
         ...shape,
