@@ -22,6 +22,7 @@ export function ToolDock({ interacting }: ToolDockProps) {
 
   return (
     <>
+      <h2 className="sr-only">Tools</h2>
       <div
         inert={interacting}
         onPointerDown={(e) => e.stopPropagation()}

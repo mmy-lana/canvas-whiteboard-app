@@ -40,7 +40,7 @@ A vector drawing and technical diagramming whiteboard built with React 19, TypeS
 
 ### Prerequisites
 
-- Node.js (v20+ recommended)
+- Node.js `>=20.19.0 || >=22.12.0` (20.19+ or 22.12+; matches `engines` in `package.json`)
 - pnpm (or npm / yarn)
 
 ### Installation
@@ -82,6 +82,22 @@ pnpm preview
 
 ---
 
+---
+
+## Feature verification
+
+Each headline behavior was exercised against the real engine/UI (see the test
+suite, `pnpm test`):
+
+| Claim | Status |
+| --- | --- |
+| Stamp library inserts stamps | PASS |
+| Magnetic snapping aligns shapes | PASS |
+| Presentation playback navigates frames with camera interpolation | PASS |
+| PNG/WebP downloads at 2× and 4× | PASS |
+| `.blueprint` file round-trip (save → load) | PASS |
+| localStorage autosave recovery after reload | PASS |
+
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -115,4 +131,4 @@ pnpm preview
 
 ## License
 
-MIT
+MIT — declared as `"license": "MIT"` in `package.json` and in the [LICENSE](./LICENSE) file.

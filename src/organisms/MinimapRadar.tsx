@@ -89,6 +89,7 @@ export function MinimapRadar() {
 
   return (
     <div className="glass-panel pointer-events-none fixed bottom-4 right-4 z-10 hidden overflow-hidden rounded-xl p-1.5 shadow-xl md:block">
+      <h2 className="sr-only">Minimap</h2>
       <canvas
         ref={canvasRef}
         width={MAP_W * 2}

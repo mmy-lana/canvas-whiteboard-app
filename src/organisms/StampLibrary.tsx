@@ -54,16 +54,19 @@ export function StampLibrary({ interacting }: StampLibraryProps) {
           </span>
         </div>
       ) : (
-        <span className="pointer-events-auto flex justify-center">
-          <IconButton
-            label="Open stamp library"
-            size="sm"
-            active={state.ui.stampsOpen}
-            onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
-          >
-            <IconStamp />
-          </IconButton>
-        </span>
+        <>
+          <h2 className="sr-only">Stamps</h2>
+          <span className="pointer-events-auto flex justify-center">
+            <IconButton
+              label="Open stamp library"
+              size="sm"
+              active={state.ui.stampsOpen}
+              onClick={() => dispatch({ type: 'SET_UI', patch: { stampsOpen: !state.ui.stampsOpen } })}
+            >
+              <IconStamp />
+            </IconButton>
+          </span>
+        </>
       )}
       {state.ui.stampsOpen && (
         <div className="pointer-events-auto max-h-[75vh] space-y-4 overflow-y-auto scrollbar-thin pr-1">

@@ -1,6 +1,6 @@
 import type { Vec2 } from '../../types/common'
 import type { RectShape, Shape, ShapeStyle } from '../../types/shapes'
-import { normalizeAngle, rad2deg, stddev, mean, deg2rad, cross, dot } from '../../lib/math'
+import { normalizeAngle, rad2deg, stddev, mean, deg2rad, cross, dot, distance } from '../../lib/math'
 import {
   resamplePolyline,
   pathLength,
@@ -21,11 +21,11 @@ export const RECOGNITION_THRESHOLDS = {
   LINE_STRAIGHTNESS: 0.92,
   ARROW_MIN_STRAIGHTNESS: 0.5,
   CLOSED_CHORD_RATIO: 0.15,
-  CIRCLE_RADIUS_STDDEV: 0.12,
+  CIRCLE_RADIUS_STDDEV: 0.11,
   CIRCLE_MIN_DIAMETER: 16,
   RECT_DP_EPSILON: 6,
-  RECT_ANGLE_TOLERANCE_DEG: 12,
-  RECT_COLLINEAR_DEG: 8,
+  RECT_ANGLE_TOLERANCE_DEG: 25,
+  RECT_COLLINEAR_DEG: 25,
   ARROW_HEAD_RATIO: 0.1,
   ARROW_ANGLE_DIVERGENCE_DEG: 35,
 } as const
@@ -84,33 +84,30 @@ export function recognizeDoodle(rawPoints: Vec2[], style: ShapeStyle): Recogniti
 function detectRect(pts: Vec2[], style: ShapeStyle): RectShape | null {
   if (pts.length < 4) return null
 
-  const poly: Vec2[] = []
-  for (const p of pts) {
-    const n = poly.length
-    if (n >= 2) {
-      const a = poly[n - 2]
-      const b = poly[n - 1]
-      const d1 = { x: b.x - a.x, y: b.y - a.y }
-      const d2 = { x: p.x - b.x, y: p.y - b.y }
-      const turn = Math.abs(normalizeAngle(Math.atan2(cross(d1, d2), dot(d1, d2))))
-      if (turn < deg2rad(RECOGNITION_THRESHOLDS.RECT_COLLINEAR_DEG)) {
-        poly[n - 1] = p
-        continue
-      }
-    }
-    poly.push(p)
+  // Merge near-collinear runs and drop degenerate spikes (turns near 180°),
+  // iterating cyclically so wrap-around vertices are simplified too.
+  const poly: Vec2[] = [...pts]
+  // A closed stroke may repeat its first point at the end; drop that duplicate
+  // so the stroke's true starting corner survives simplification.
+  if (poly.length >= 2 && distance(poly[poly.length - 1], poly[0]) < 1) {
+    poly.pop()
   }
-
-  // Wrap-around collinearity (last → first).
-  if (poly.length >= 3) {
-    const a = poly[poly.length - 2]
-    const b = poly[poly.length - 1]
-    const c = poly[0]
-    const d1 = { x: b.x - a.x, y: b.y - a.y }
-    const d2 = { x: c.x - b.x, y: c.y - b.y }
-    const turn = Math.abs(normalizeAngle(Math.atan2(cross(d1, d2), dot(d1, d2))))
-    if (turn < deg2rad(RECOGNITION_THRESHOLDS.RECT_COLLINEAR_DEG)) {
-      poly.pop()
+  const collinearLimit = deg2rad(RECOGNITION_THRESHOLDS.RECT_COLLINEAR_DEG)
+  let changed = true
+  while (changed && poly.length > 3) {
+    changed = false
+    for (let i = 0; i < poly.length && poly.length > 3; i += 1) {
+      const a = poly[(i - 1 + poly.length) % poly.length]
+      const b = poly[i]
+      const c = poly[(i + 1) % poly.length]
+      const d1 = { x: b.x - a.x, y: b.y - a.y }
+      const d2 = { x: c.x - b.x, y: c.y - b.y }
+      const turn = Math.abs(normalizeAngle(Math.atan2(cross(d1, d2), dot(d1, d2))))
+      if (turn < collinearLimit || turn > Math.PI - collinearLimit) {
+        poly.splice(i, 1)
+        changed = true
+        i -= 1
+      }
     }
   }
 

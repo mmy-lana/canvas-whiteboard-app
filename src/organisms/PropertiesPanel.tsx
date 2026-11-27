@@ -31,6 +31,7 @@ export function PropertiesPanel({ interacting }: PropertiesPanelProps) {
 
   return (
     <>
+      <h2 className="sr-only">Properties</h2>
       {showBar && (
         <div
           inert={interacting}

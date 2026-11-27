@@ -92,3 +92,42 @@ describe('exportToSvg', () => {
     expect(svg).toContain('opacity="0.5"')
   })
 })
+
+describe('exportToSvg text escaping (user-entered text)', () => {
+  it('escapes a <script> payload in a text element', () => {
+    const text = createText(0, 0, "<script>alert('xss')</script>", STYLE, 16)
+    const svg = exportToSvg([text])
+    expect(svg).not.toContain('<script')
+    expect(svg).toContain('&lt;script&gt;')
+  })
+
+  it('does not let user text break out of its <text> node', () => {
+    const payload = '</text><script>alert(1)</script>'
+    const text = createText(0, 0, payload, STYLE, 16)
+    const svg = exportToSvg([text])
+    // The payload's closing tag is escaped; only the serializer's own </text> is raw.
+    expect(svg).toContain('&lt;/text&gt;')
+    expect(svg.split('</text>').length - 1).toBe(1)
+
+    // Parsing proves no element injection: no <script>, and the text round-trips as data.
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    expect(doc.querySelector('parsererror')).toBeNull()
+    expect(doc.querySelector('script')).toBeNull()
+    expect(doc.querySelector('text')?.textContent).toBe(payload)
+  })
+
+  it('escapes markup characters in multi-line text tspans', () => {
+    const text = createText(0, 0, '<b>bold</b>\n& "quoted"', STYLE, 16)
+    const svg = exportToSvg([text])
+    expect(svg).not.toContain('<b>')
+    expect(svg).toContain('&lt;b&gt;bold&lt;/b&gt;')
+    expect(svg).toContain('&amp; &quot;quoted&quot;')
+  })
+
+  it('escapes a breakout attempt in the document title', () => {
+    const text = createText(0, 0, 'ok', STYLE, 16)
+    const svg = exportToSvg([text], { title: '</title><script>alert(1)</script>' })
+    expect(svg).not.toContain('<script')
+    expect(svg).toContain('&lt;/title&gt;')
+  })
+})

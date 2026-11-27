@@ -36,12 +36,14 @@ export function TopBar({ interacting }: TopBarProps) {
         onDoubleClick={(e) => e.stopPropagation()}
         className={`glass-panel pointer-events-auto origin-top mx-auto mt-3 flex max-w-[calc(100vw-1.5rem)] items-center overflow-x-auto rounded-2xl shadow-xl scrollbar-thin lg:mt-4 ${toolbarScaleClass(state.ui.uiScale)}`}
       >
-        <div className="flex shrink-0 items-center gap-2 pl-1 pr-2" aria-hidden="true">
+        <h1 className="flex shrink-0 items-center gap-2 pl-1 pr-2">
           <span className="text-[22px] text-accent">
             <IconLogo />
           </span>
-          <span className="hidden text-sm font-semibold tracking-wide text-ink sm:block">Blueprint</span>
-        </div>
+          <span className="sr-only text-sm font-semibold tracking-wide text-ink sm:not-sr-only sm:block">
+            Blueprint
+          </span>
+        </h1>
 
         <Divider orientation="vertical" className="hidden h-6 sm:block" />
 
