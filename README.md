@@ -82,8 +82,6 @@ pnpm preview
 
 ---
 
----
-
 ## Feature verification
 
 Each headline behavior was exercised against the real engine/UI (see the test
