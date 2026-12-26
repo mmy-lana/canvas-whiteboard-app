@@ -1,0 +1,20 @@
+minimumReleaseAgeExclude:
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - minimatch@11.0.27
+# pnpm 11 keeps workspace settings here (not in .npmrc).
+# - overrides: every entry below is a transitive or dev-tooling package whose
+#   vulnerable range is patched inside the same major the dependent already
+#   declares, so no API contract changes. Verified by the vitest suite, tsc -b
+#   and eslint after the install.
+overrides:
+  brace-expansion: 5.1.6
+  cross-spawn: 7.1.1
+  minimatch: 11.0.27
+  parse5: 8.1.1
+  semver: 7.8.6
+  source-map-js: 1.3.0
+  undici: 8.14.1
+  zod: 4.6.7
+# No storeDir here on purpose: a committed absolute store path is
+# machine-specific and breaks CI.
+verifyDepsBeforeRun: false
