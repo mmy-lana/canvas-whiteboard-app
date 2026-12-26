@@ -22,7 +22,9 @@ function normalizeHex(input: string): string | null {
 export function ColorPalette({ value, onChange }: ColorPaletteProps) {
   const { state } = useWhiteboard()
   const theme = getTheme(state.theme)
-  const colors = [theme.defaultStroke, theme.accent, ...theme.neon]
+  // A theme's accent can be one of its neon swatches; dedupe so the strip never
+  // renders two swatches with the same colour (and React's key stays unique).
+  const colors = [...new Set([theme.defaultStroke, theme.accent, ...theme.neon])]
   const [hex, setHex] = useState<string | null>(null)
 
   return (
